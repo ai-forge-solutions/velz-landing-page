@@ -128,7 +128,7 @@ const privacySections = [
     title: "Qué datos se recogen",
     paragraphs: [
       "A través del formulario de contacto de esta web se recogen únicamente los datos que el usuario facilita de forma directa: nombre, email, web de la empresa y, opcionalmente, un mensaje.",
-      "Al pedir un recurso descargable se recoge el email, el recurso solicitado, la fuente de la visita (parámetros UTM y página de origen) y, si marcas la casilla, tu consentimiento para recibir la newsletter, con la fecha y el texto aceptado.",
+      "Al pedir un recurso descargable se recoge el nombre, el email, el recurso solicitado, la fuente de la visita (parámetros UTM y página de origen) y, si marcas la casilla, tu consentimiento para recibir la newsletter, con la fecha y el texto aceptado.",
       "No se solicitan categorías especiales de datos personales.",
     ],
   },
