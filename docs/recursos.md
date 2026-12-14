@@ -4,7 +4,7 @@ Recursos de los vídeos de YouTube que se entregan a cambio del email, en `velz.
 
 ## Cómo funciona
 
-1. La persona entra desde el enlace del vídeo, deja su email y, si quiere, marca la casilla de la newsletter.
+1. La persona entra desde el enlace del vídeo, deja su nombre y su email y, si quiere, marca la casilla de la newsletter.
 2. `netlify/functions/resources.js` guarda la petición en Supabase (`content_resource_requests`, proyecto velz-outreach).
 3. Envía con Resend un email con el enlace de descarga. Siempre se envía: es transaccional.
 4. Solo si marcó la casilla, la da de alta como contacto en Resend (Audience). Las newsletters se envían desde Resend → Broadcasts, que añade el enlace de baja. El texto y la versión del consentimiento quedan guardados como prueba.
@@ -44,7 +44,7 @@ Antispam: un campo oculto para bots y un máximo de 5 peticiones por email y hor
 ## Ver quién ha pedido qué
 
 ```sql
-select r.slug, q.email, q.marketing_consent, q.utm_content, q.delivery_status, q.newsletter_status, q.created_at
+select r.slug, q.name, q.email, q.marketing_consent, q.utm_content, q.delivery_status, q.newsletter_status, q.created_at
 from content_resource_requests q join content_resources r on r.id = q.resource_id
 order by q.created_at desc;
 ```
