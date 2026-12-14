@@ -100,6 +100,7 @@ export function ResourcesIndexPage() {
 }
 
 function ResourceForm({ resource }) {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [company, setCompany] = useState("");
@@ -111,6 +112,7 @@ function ResourceForm({ resource }) {
 
     const params = new URLSearchParams(window.location.search);
     const body = {
+      name,
       email,
       marketing_consent: consent,
       company,
@@ -144,7 +146,7 @@ function ResourceForm({ resource }) {
   if (state.status === "success") {
     return (
       <div className="resource-form resource-form-done" role="status">
-        <h2 className="resource-form-title">Revisa tu email.</h2>
+        <h2 className="resource-form-title">Revisa tu email{name.trim() ? `, ${name.trim()}` : ""}.</h2>
         <p className="resource-form-copy">
           Te he enviado el enlace de descarga a <strong>{email}</strong>. Si no lo ves en un par de minutos, mira en
           promociones o spam.
@@ -156,6 +158,19 @@ function ResourceForm({ resource }) {
   return (
     <form className="resource-form" onSubmit={onSubmit} noValidate={false}>
       <h2 className="resource-form-title">Recíbelo en tu email.</h2>
+      <label className="lead-field">
+        Nombre
+        <input
+          type="text"
+          name="name"
+          autoComplete="given-name"
+          required
+          maxLength={80}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Tu nombre"
+        />
+      </label>
       <label className="lead-field">
         Email
         <input
@@ -188,7 +203,7 @@ function ResourceForm({ resource }) {
         {state.status === "submitting" ? "Enviando…" : "Enviarme el recurso"}
       </button>
       <p className="lead-gdpr">
-        Usaré tu email para enviarte este recurso y, solo si marcas la casilla, la newsletter. Consulta la{" "}
+        Usaré tu nombre y tu email para enviarte este recurso y, solo si marcas la casilla, la newsletter. Consulta la{" "}
         <a href="/privacidad">política de privacidad</a>.
       </p>
       {state.status === "error" ? (

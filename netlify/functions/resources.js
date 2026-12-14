@@ -87,7 +87,8 @@ function escapeHtml(value = "") {
     .replaceAll('"', "&quot;");
 }
 
-function deliveryEmail(resource, downloadUrl) {
+function deliveryEmail(resource, downloadUrl, name) {
+  const greeting = name ? `Hola, ${name}. ` : "";
   const title = escapeHtml(resource.title);
   const link = escapeHtml(downloadUrl);
   const expiry = resource.external_url ? "" : "El enlace caduca en 7 días. ";
@@ -98,7 +99,7 @@ function deliveryEmail(resource, downloadUrl) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e6e6e4;border-radius:10px;">
 <tr><td style="padding:32px 32px 8px;font-family:Georgia,serif;font-size:15px;color:#0f0f0f;letter-spacing:-0.01em;">velz</td></tr>
 <tr><td style="padding:8px 32px 0;font-family:Georgia,serif;font-size:26px;line-height:1.2;color:#0f0f0f;">${title}</td></tr>
-<tr><td style="padding:16px 32px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#2e2e2e;">Aquí tienes el recurso que pediste.</td></tr>
+<tr><td style="padding:16px 32px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#2e2e2e;">${escapeHtml(greeting)}Aquí tienes el recurso que pediste.</td></tr>
 <tr><td style="padding:24px 32px;">
 <a href="${link}" style="display:inline-block;background:#1a8f54;color:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:6px;">Descargar recurso</a>
 </td></tr>
@@ -106,15 +107,15 @@ function deliveryEmail(resource, downloadUrl) {
 </table>
 </td></tr></table>
 </body></html>`;
-  const text = `${resource.title}\n\nAquí tienes el recurso que pediste:\n${downloadUrl}\n\n${expiry}Si tienes dudas, responde a este correo.\nMiguel · velz.io`;
+  const text = `${resource.title}\n\n${greeting}Aquí tienes el recurso que pediste:\n${downloadUrl}\n\n${expiry}Si tienes dudas, responde a este correo.\nMiguel · velz.io`;
   return { html, text };
 }
 
-async function sendDeliveryEmail(to, resource, downloadUrl) {
+async function sendDeliveryEmail(to, resource, downloadUrl, name) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error("missing_resend_env");
 
-  const { html, text } = deliveryEmail(resource, downloadUrl);
+  const { html, text } = deliveryEmail(resource, downloadUrl, name);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
@@ -133,7 +134,7 @@ async function sendDeliveryEmail(to, resource, downloadUrl) {
 }
 
 // Newsletter contacts live in Resend (Audience). Broadcasts carry Resend's own unsubscribe link.
-async function subscribeToNewsletter(email) {
+async function subscribeToNewsletter(email, name) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error("missing_resend_env");
 
@@ -144,6 +145,7 @@ async function subscribeToNewsletter(email) {
     headers,
     body: JSON.stringify({
       email,
+      ...(name ? { first_name: name } : {}),
       unsubscribed: false,
       ...(segmentId ? { segments: [{ id: segmentId }] } : {}),
     }),
@@ -181,6 +183,11 @@ async function handleRequest(slug, rawBody) {
   // Honeypot: real visitors never see or fill this field. Pretend success to bots.
   if (cleanText(input.company)) return json(200, { ok: true });
 
+  const name = cleanText(input.name, 80);
+  if (!name) {
+    return json(422, { error: "invalid_name", message: "Escribe tu nombre." });
+  }
+
   const email = cleanText(input.email, 254)?.toLowerCase();
   if (!email || !EMAIL_PATTERN.test(email)) {
     return json(422, { error: "invalid_email", message: "Revisa el email: no parece válido." });
@@ -207,6 +214,7 @@ async function handleRequest(slug, rawBody) {
     prefer: "return=representation",
     body: {
       resource_id: resource.id,
+      name,
       email,
       marketing_consent: marketingConsent,
       consent_text: marketingConsent ? CONSENT_TEXT : null,
@@ -218,7 +226,7 @@ async function handleRequest(slug, rawBody) {
 
   const update = {};
   try {
-    update.delivery_provider_id = await sendDeliveryEmail(email, resource, await downloadUrlFor(resource));
+    update.delivery_provider_id = await sendDeliveryEmail(email, resource, await downloadUrlFor(resource), name);
     update.delivery_status = "sent";
   } catch (error) {
     update.delivery_status = "failed";
@@ -227,7 +235,7 @@ async function handleRequest(slug, rawBody) {
 
   if (marketingConsent) {
     try {
-      await subscribeToNewsletter(email);
+      await subscribeToNewsletter(email, name);
       update.newsletter_status = "subscribed";
     } catch (error) {
       update.newsletter_status = "failed";
