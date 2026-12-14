@@ -9,6 +9,18 @@
   package = "/netlify/plugins/indexnow"
 
 [[redirects]]
+  from = "/api/recursos"
+  to = "/.netlify/functions/resources"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/recursos/:slug"
+  to = "/.netlify/functions/resources?slug=:slug"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/lead-magnets/:token/events"
   to = "/.netlify/functions/lead-magnets?token=:token&event=1"
   status = 200
@@ -127,6 +139,16 @@
   from = "/tools/*"
   to = "/404.html"
   status = 404
+
+[[redirects]]
+  from = "/recursos"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/recursos/*"
+  to = "/index.html"
+  status = 200
 
 [[redirects]]
   from = "/*"
