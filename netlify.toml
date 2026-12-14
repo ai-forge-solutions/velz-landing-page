@@ -23,8 +23,8 @@
 # Stable links for YouTube descriptions. Destination lives in Supabase (short_links),
 # so it can change without a deploy; the function answers 302, never 301.
 [[redirects]]
-  from = "/llamada"
-  to = "/.netlify/functions/go?slug=llamada"
+  from = "/agenda"
+  to = "/.netlify/functions/go?slug=agenda"
   status = 200
   force = true
 

@@ -1,4 +1,4 @@
-// Stable links for YouTube descriptions: velz.io/llamada and velz.io/ir/:slug.
+// Stable links for YouTube descriptions: velz.io/agenda and velz.io/ir/:slug.
 //
 // The destination lives in Supabase (public.short_links), so it can be changed at any
 // time without a deploy and every old video keeps working. Always 302, never 301:
@@ -8,7 +8,7 @@
 
 const FALLBACK_URL = "https://velz.io/";
 // If the call link cannot be resolved, send people to the contact form instead.
-const FALLBACKS = { llamada: "https://velz.io/#cta" };
+const FALLBACKS = { agenda: "https://velz.io/#cta" };
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
 
 function supabaseConfig() {
@@ -21,7 +21,7 @@ function getSlug(event) {
   const raw =
     event.queryStringParameters?.slug ||
     event.path?.match(/^\/ir\/([^/?#]+)/)?.[1] ||
-    event.path?.match(/^\/(llamada)\/?$/)?.[1] ||
+    event.path?.match(/^\/(agenda)\/?$/)?.[1] ||
     "";
   const slug = decodeURIComponent(raw).trim().toLowerCase();
   return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) ? slug : null;
