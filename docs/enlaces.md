@@ -4,7 +4,7 @@ Enlaces de velz.io que se ponen en las descripciones de los vídeos y cuyo desti
 
 | Enlace | Destino actual |
 |---|---|
-| `velz.io/agenda` | Agenda de 15 min en Cal.com |
+| `velz.io/agenda` | Cita en Google Calendar (`calendar.app.google/FWgbvtvCeFEtjA6cA`) |
 | `velz.io/ir/<slug>` | Cualquier otro enlace que añadas |
 
 ## Cambiar el destino
@@ -29,7 +29,7 @@ Queda disponible en `velz.io/ir/curso`.
 
 ## Saber qué vídeo trae cada clic
 
-Los parámetros de la URL se pasan al destino (Cal.com los guarda con la reserva) y cada visita queda en `short_link_clicks`, sin IP ni datos personales:
+Los parámetros de la URL se pasan al destino (Cal.com los guarda con la reserva; Google Calendar los ignora) y cada visita queda en `short_link_clicks`, sin IP ni datos personales:
 
 ```sql
 select utm_content as video, count(*) from short_link_clicks
