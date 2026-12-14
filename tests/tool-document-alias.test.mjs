@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { PUBLIC_TOOL_METADATA } from '../src/tool-metadata.js';
+import { RESOURCES_LINK, parseResourcePath } from '../src/resource-routes.js';
 
 // Evaluate the actual routing functions and tool registry, not a copied parser.
 // No component is mounted and no API/network dependency is available in the VM.
@@ -17,6 +18,8 @@ const functions = names.map(name => {
 });
 const routes = vm.runInNewContext(`${registry}\n${functions.join('\n')}\n({ ${names.join(', ')} })`, {
   PUBLIC_TOOL_METADATA,
+  RESOURCES_LINK,
+  parseResourcePath,
   LEGAL_LINK: '/aviso-legal',
   PRIVACY_LINK: '/privacidad',
   DEFAULT_META_TITLE: 'test default title',
@@ -83,6 +86,8 @@ for (const [pathname, expected] of [
   ['/index.html', 'landing'], ['/tools/unknown', 'landing'],
   ['/tools/unknown/index.html', 'lead-magnet'],
   ['/tools/stockout-leak-score/nested/index.html', 'landing'],
+  ['/recursos', 'resources'], ['/recursos/', 'resources'],
+  ['/recursos/plantilla-mmm', 'resource'], ['/recursos/Plantilla', 'landing'],
 ]) {
   test(`unrelated routes keep their behavior: ${pathname}`, () => {
     assert.equal(routes.getPageConfig(pathname).key, expected);

@@ -1116,6 +1116,153 @@ h1.hero-title {
   overflow-wrap: anywhere;
 }
 
+/* Resources (/recursos): YouTube lead magnets delivered by email. */
+.resource-layout {
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: 56px;
+  align-items: start;
+}
+
+.resource-description .legal-copy a,
+.resource-card-cta {
+  color: var(--g600);
+}
+
+.resource-cover,
+.resource-card-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--ink-150);
+  border-radius: 10px;
+  margin-bottom: 28px;
+}
+
+.resource-form {
+  position: sticky;
+  top: 88px;
+  display: grid;
+  gap: 14px;
+  padding: 28px;
+  background: var(--white);
+  border: 1px solid var(--ink-150);
+  border-radius: 10px;
+}
+
+.resource-form-title {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ink-900);
+  margin: 0;
+}
+
+.resource-form-copy {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-600);
+}
+
+.resource-consent {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-600);
+  cursor: pointer;
+}
+
+.resource-consent input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--g500);
+}
+
+.resource-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.resource-grid {
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--ink-150);
+  border-radius: 10px;
+  background: var(--white);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 140ms;
+}
+
+.resource-card:hover {
+  border-color: var(--ink-400);
+}
+
+.resource-card-cover {
+  margin-bottom: 20px;
+}
+
+.resource-format {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-400);
+  margin-bottom: 12px;
+}
+
+.resource-card-title {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--ink-900);
+  margin: 0 0 10px;
+}
+
+.resource-card-summary {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-600);
+  flex: 1;
+}
+
+.resource-card-cta {
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .resource-layout {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .resource-form {
+    position: static;
+  }
+}
+
 @media (max-width: 900px) {
   nav,
   .sec,
