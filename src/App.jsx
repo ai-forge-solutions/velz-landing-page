@@ -4,6 +4,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useForm, ValidationError } from "@formspree/react";
 import { track } from "./analytics";
 import { PUBLIC_TOOL_METADATA } from "./tool-metadata";
+import { ResourcePage, ResourcesIndexPage } from "./components/Resources";
+import { RESOURCES_LINK, parseResourcePath } from "./resource-routes";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import velzSymbolSvg from "../assets/velz-symbol.svg?raw";
 import miguelHeadshot from "../assets/miguel-headshot.webp";
@@ -125,21 +127,24 @@ const privacySections = [
   {
     title: "Qué datos se recogen",
     paragraphs: [
-      "A través del formulario de esta web se recogen únicamente los datos que el usuario facilita de forma directa: nombre, email, web de la empresa y, opcionalmente, un mensaje.",
+      "A través del formulario de contacto de esta web se recogen únicamente los datos que el usuario facilita de forma directa: nombre, email, web de la empresa y, opcionalmente, un mensaje.",
+      "Al pedir un recurso descargable se recoge el email, el recurso solicitado, la fuente de la visita (parámetros UTM y página de origen) y, si marcas la casilla, tu consentimiento para recibir la newsletter, con la fecha y el texto aceptado.",
       "No se solicitan categorías especiales de datos personales.",
     ],
   },
   {
     title: "Finalidad",
     paragraphs: [
-      "Los datos se utilizan exclusivamente para revisar la solicitud, agendar una llamada y responder por email al usuario interesado.",
-      "No se usarán para listas de difusión, newsletters ni comunicaciones comerciales no solicitadas.",
+      "Los datos del formulario de contacto se utilizan exclusivamente para revisar la solicitud, agendar una llamada y responder por email al usuario interesado.",
+      "El email de un recurso descargable se usa para enviarte el enlace de descarga. Solo si marcas la casilla correspondiente se usa también para enviarte la newsletter de Velz, de la que puedes darte de baja en cualquier momento desde el enlace de cada envío.",
+      "No se enviarán comunicaciones comerciales a quien no lo haya consentido expresamente.",
     ],
   },
   {
     title: "Base jurídica",
     paragraphs: [
       "La base jurídica del tratamiento es la aplicación de medidas precontractuales a petición del interesado y, en su caso, el consentimiento implícito al enviar voluntariamente el formulario de contacto.",
+      "El envío de un recurso se basa en tu propia solicitud. La newsletter se basa en tu consentimiento expreso, que puedes retirar en cualquier momento sin que afecte a la licitud de lo anterior.",
     ],
   },
   {
@@ -147,12 +152,14 @@ const privacySections = [
     paragraphs: [
       "Los datos se conservarán durante el tiempo necesario para atender la solicitud y hacer seguimiento de la conversación iniciada por el usuario.",
       "Si no existe relación posterior, se eliminarán o anonimizarán en un plazo razonable de gestión interna.",
+      "Los suscriptores de la newsletter se conservan mientras no se den de baja. El registro del consentimiento se guarda como prueba durante el tiempo en que puedan exigirse responsabilidades.",
     ],
   },
   {
     title: "Encargados y terceros",
     paragraphs: [
       "El formulario puede apoyarse en proveedores técnicos necesarios para su funcionamiento, como servicios de hosting o procesamiento del formulario.",
+      "Para los recursos y la newsletter se usan Supabase (base de datos y almacenamiento de archivos, alojados en la UE), Resend (envío del email con el recurso y gestión de la newsletter), que actúan como encargados del tratamiento.",
       "No se cederán datos a terceros para finalidades comerciales propias, salvo obligación legal.",
     ],
   },
@@ -323,6 +330,18 @@ export function getPageConfig(pathname) {
     };
   }
 
+  const resourceRoute = parseResourcePath(pathname);
+  if (resourceRoute) {
+    const path = resourceRoute.slug ? `${RESOURCES_LINK}/${resourceRoute.slug}` : RESOURCES_LINK;
+    return {
+      key: resourceRoute.slug ? "resource" : "resources",
+      title: "velz — Recursos",
+      description: "Plantillas y guías de los vídeos de velz sobre medición de marketing y ecommerce.",
+      canonical: `https://velz.io${path}`,
+      resourceRoute,
+    };
+  }
+
   if (pathname === LEGAL_LINK) {
     return {
       key: "legal",
@@ -363,7 +382,7 @@ function useNavScrolled() {
   return scrolled;
 }
 
-function LegalLayout({ eyebrow, title, intro, sections }) {
+function SiteShell({ children }) {
   const navScrolled = useNavScrolled();
 
   return (
@@ -377,6 +396,40 @@ function LegalLayout({ eyebrow, title, intro, sections }) {
         </a>
       </nav>
 
+      {children}
+
+      <footer>
+        <a href={HOME_LINK} className="wm footer-wm">
+          velz
+        </a>
+        <div className="fr">
+          <a href={EMAIL_LINK} className="fe">
+            {CONTACT_EMAIL}
+          </a>
+          <a href={RESOURCES_LINK} className="fl">
+            Recursos
+          </a>
+          <a href={GUIDES_LINK} className="fl">
+            Guías
+          </a>
+          <a href={LEGAL_LINK} className="fl">
+            Aviso legal
+          </a>
+          <a href={PRIVACY_LINK} className="fl">
+            Privacidad
+          </a>
+          <a href={PRIVACY_LINK} className="fl" data-cookie-settings>
+            Cookies
+          </a>
+        </div>
+      </footer>
+    </>
+  );
+}
+
+function LegalLayout({ eyebrow, title, intro, sections }) {
+  return (
+    <SiteShell>
       <main className="legal-page">
         <section className="legal-hero">
           <div className="wrap legal-wrap">
@@ -401,30 +454,7 @@ function LegalLayout({ eyebrow, title, intro, sections }) {
           </div>
         </section>
       </main>
-
-      <footer>
-        <a href={HOME_LINK} className="wm footer-wm">
-          velz
-        </a>
-        <div className="fr">
-          <a href={EMAIL_LINK} className="fe">
-            {CONTACT_EMAIL}
-          </a>
-          <a href={GUIDES_LINK} className="fl">
-            Guías
-          </a>
-          <a href={LEGAL_LINK} className="fl">
-            Aviso legal
-          </a>
-          <a href={PRIVACY_LINK} className="fl">
-            Privacidad
-          </a>
-          <a href={PRIVACY_LINK} className="fl" data-cookie-settings>
-            Cookies
-          </a>
-        </div>
-      </footer>
-    </>
+    </SiteShell>
   );
 }
 
@@ -1476,6 +1506,22 @@ export default function App({ initialPathname } = {}) {
     );
   }
 
+  if (page.key === "resources") {
+    return (
+      <SiteShell>
+        <ResourcesIndexPage />
+      </SiteShell>
+    );
+  }
+
+  if (page.key === "resource") {
+    return (
+      <SiteShell>
+        <ResourcePage slug={page.resourceRoute.slug} />
+      </SiteShell>
+    );
+  }
+
   if (page.key === "tool-home") {
     return <ToolHomePage route={page.toolHomeRoute} />;
   }
@@ -1734,6 +1780,9 @@ export default function App({ initialPathname } = {}) {
         <div className="fr">
           <a href={EMAIL_LINK} className="fe">
             {CONTACT_EMAIL}
+          </a>
+          <a href={RESOURCES_LINK} className="fl">
+            Recursos
           </a>
           <a href={GUIDES_LINK} className="fl">
             Guías
