@@ -251,8 +251,16 @@ async function handleRequest(slug, rawBody) {
   return json(200, { ok: true, newsletter: update.newsletter_status || "not_requested" });
 }
 
+// Netlify does not always forward the redirect's ?slug=:slug, so fall back to the original path.
+function getSlug(event) {
+  const fromQuery = cleanText(event.queryStringParameters?.slug, 120);
+  if (fromQuery) return fromQuery;
+  const match = event.path?.match(/\/api\/recursos\/([^/?#]+)/);
+  return match ? cleanText(decodeURIComponent(match[1]), 120) : null;
+}
+
 export async function handler(event) {
-  const slug = cleanText(event.queryStringParameters?.slug, 120);
+  const slug = getSlug(event);
 
   try {
     if (event.httpMethod === "GET" && !slug) {
