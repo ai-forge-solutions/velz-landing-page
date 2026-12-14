@@ -20,6 +20,20 @@
   status = 200
   force = true
 
+# Stable links for YouTube descriptions. Destination lives in Supabase (short_links),
+# so it can change without a deploy; the function answers 302, never 301.
+[[redirects]]
+  from = "/agenda"
+  to = "/.netlify/functions/go?slug=agenda"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ir/:slug"
+  to = "/.netlify/functions/go?slug=:slug"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/api/lead-magnets/:token/events"
   to = "/.netlify/functions/lead-magnets?token=:token&event=1"
