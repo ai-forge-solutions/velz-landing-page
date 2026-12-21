@@ -8,6 +8,8 @@
 // The delivery email is transactional and always sent. Newsletter signup is a separate,
 // opt-in step; its consent text and version are stored as RGPD evidence.
 
+import { RESOURCE_PROMPTS } from "../lib/resource-prompts.js";
+
 const RESOURCE_FIELDS =
   "id,slug,title,summary,description,format_label,cover_image_url,youtube_video_id,sort_order,created_at";
 const STORAGE_BUCKET = "resources";
@@ -87,27 +89,72 @@ function escapeHtml(value = "") {
     .replaceAll('"', "&quot;");
 }
 
+const SANS = "font-family:Helvetica,Arial,sans-serif;";
+
+// Email clients ignore white-space: pre in places, so line breaks are <br>. [CORCHETES] are what the reader fills in.
+function promptHtml(prompt) {
+  return escapeHtml(prompt)
+    .replace(/\[[^\]]+\]/g, (field) => `<strong style="color:#14723f;">${field}</strong>`)
+    .replaceAll("\n", "<br>");
+}
+
+function promptsSection(slug) {
+  const pack = RESOURCE_PROMPTS[slug];
+  if (!pack) return { html: "", text: "" };
+
+  const steps = pack.prompts
+    .map(
+      ({ title, where, note, prompt }, index) => `
+<tr><td style="padding:28px 32px 0;${SANS}font-size:15px;line-height:1.6;color:#2e2e2e;">
+<strong style="color:#0f0f0f;">${index + 1}. ${escapeHtml(title)}</strong><br>
+${where ? `<span style="font-size:13px;color:#6b6b6b;">Dónde: ${escapeHtml(where)}</span><br>` : ""}
+${escapeHtml(note)}</td></tr>${prompt ? `
+<tr><td style="padding:12px 32px 0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:16px;background:#f7f7f5;border:1px solid #e6e6e4;border-radius:6px;font-family:Menlo,Consolas,monospace;font-size:13px;line-height:1.6;color:#0f0f0f;">${promptHtml(prompt)}</td></tr></table>
+</td></tr>` : ""}`,
+    )
+    .join("");
+  const html = `
+<tr><td style="padding:8px 32px 0;"><div style="border-top:1px solid #e6e6e4;font-size:0;line-height:0;">&nbsp;</div></td></tr>
+<tr><td style="padding:16px 32px 0;font-family:Georgia,serif;font-size:21px;line-height:1.3;color:#0f0f0f;">Los prompts, para tu negocio</td></tr>
+<tr><td style="padding:10px 32px 0;${SANS}font-size:15px;line-height:1.6;color:#2e2e2e;">${escapeHtml(pack.intro)}</td></tr>${steps}
+<tr><td style="font-size:0;line-height:0;height:32px;">&nbsp;</td></tr>`;
+
+  const text = [
+    `LOS PROMPTS, PARA TU NEGOCIO\n${pack.intro}`,
+    ...pack.prompts.map(({ title, where, note, prompt }, index) =>
+      [`${index + 1}. ${title}`, where && `Dónde: ${where}`, note, prompt && `\n${prompt}`].filter(Boolean).join("\n"),
+    ),
+  ].join("\n\n---\n\n");
+  return { html, text: `${text}\n\n---\n\n` };
+}
+
 function deliveryEmail(resource, downloadUrl, name) {
   const greeting = name ? `Hola, ${name}. ` : "";
   const title = escapeHtml(resource.title);
   const link = escapeHtml(downloadUrl);
-  const expiry = resource.external_url ? "" : "El enlace caduca en 7 días. ";
+  const prompts = promptsSection(resource.slug);
+  const expires = !resource.external_url;
+  const expiry = expires && !prompts.html ? "El enlace caduca en 7 días. " : "";
+  const lead = prompts.html
+    ? `Aquí tienes el recurso que pediste y, debajo, los prompts para copiar.${expires ? " El enlace de descarga caduca en 7 días; los prompts se quedan en este correo." : ""}`
+    : "Aquí tienes el recurso que pediste.";
   const html = `<!doctype html>
-<html lang="es"><body style="margin:0;padding:0;background:#f7f7f5;">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f7f7f5;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f5;padding:32px 16px;">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e6e6e4;border-radius:10px;">
 <tr><td style="padding:32px 32px 8px;font-family:Georgia,serif;font-size:15px;color:#0f0f0f;letter-spacing:-0.01em;">velz</td></tr>
 <tr><td style="padding:8px 32px 0;font-family:Georgia,serif;font-size:26px;line-height:1.2;color:#0f0f0f;">${title}</td></tr>
-<tr><td style="padding:16px 32px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#2e2e2e;">${escapeHtml(greeting)}Aquí tienes el recurso que pediste.</td></tr>
+<tr><td style="padding:16px 32px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#2e2e2e;">${escapeHtml(greeting)}${lead}</td></tr>
 <tr><td style="padding:24px 32px;">
 <a href="${link}" style="display:inline-block;background:#1a8f54;color:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:6px;">Descargar recurso</a>
-</td></tr>
+</td></tr>${prompts.html}
 <tr><td style="padding:0 32px 32px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6b6b6b;">${expiry}Si tienes dudas, responde a este correo.<br>Miguel · velz.io</td></tr>
 </table>
 </td></tr></table>
 </body></html>`;
-  const text = `${resource.title}\n\n${greeting}Aquí tienes el recurso que pediste:\n${downloadUrl}\n\n${expiry}Si tienes dudas, responde a este correo.\nMiguel · velz.io`;
+  const text = `${resource.title}\n\n${greeting}${lead}\n\nDescargar: ${downloadUrl}\n\n${prompts.text}${expiry}Si tienes dudas, responde a este correo.\nMiguel · velz.io`;
   return { html, text };
 }
 
