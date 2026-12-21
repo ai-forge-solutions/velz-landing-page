@@ -68,8 +68,37 @@ function guideDocuments(server, preview = false) {
   });
 }
 
+// Local dev only: /recursos pages render with the live catalog from velz.io (read-only GET), and the form
+// answers with a fake success so the unlock can be tried without sending an email or saving a request.
+function localResources(server) {
+  server.middlewares.use(async (req, res, next) => {
+    const url = new URL(req.url, "http://localhost");
+    if (/^\/recursos(\/[a-z0-9]+(?:-[a-z0-9]+)*)?\/?$/.test(url.pathname)) {
+      req.url = `/index.html${url.search}`;
+      return next();
+    }
+    if (!/^\/api\/recursos(\/|$)/.test(url.pathname)) return next();
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    if (req.method === "POST") {
+      res.end(JSON.stringify({ ok: true, local: true }));
+      return;
+    }
+    try {
+      const upstream = await fetch(`https://velz.io${url.pathname}`, { headers: { accept: "application/json" } });
+      res.statusCode = upstream.status;
+      res.end(await upstream.text());
+    } catch {
+      res.statusCode = 502;
+      res.end(JSON.stringify({ message: "No se ha podido leer velz.io desde local." }));
+    }
+  });
+}
+
 export default defineConfig({
   plugins: [react(), {
+    name: "local-resources",
+    configureServer: localResources,
+  }, {
     name: "guide-documents",
     configureServer: guideDocuments,
     configurePreviewServer: server => guideDocuments(server, true),

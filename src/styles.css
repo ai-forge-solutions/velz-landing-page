@@ -1125,13 +1125,11 @@ h1.hero-title {
   align-items: start;
 }
 
-.resource-description .legal-copy a,
-.resource-card-cta {
+.resource-description .legal-copy a {
   color: var(--g600);
 }
 
-.resource-cover,
-.resource-card-cover {
+.resource-cover {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
@@ -1216,19 +1214,6 @@ h1.hero-title {
   border-color: var(--ink-400);
 }
 
-.resource-card-cover {
-  margin-bottom: 20px;
-}
-
-.resource-format {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-400);
-  margin-bottom: 12px;
-}
-
 .resource-card-title {
   font-family: var(--serif);
   font-size: 24px;
@@ -1239,17 +1224,215 @@ h1.hero-title {
   margin: 0 0 10px;
 }
 
-.resource-card-summary {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--ink-600);
-  flex: 1;
+/* Resources as unlockable gems: dark showroom, smoky glass gems that light up green on hover. */
+.resources-page {
+  background: var(--ink-900);
 }
 
-.resource-card-cta {
-  margin-top: 20px;
-  font-size: 14px;
-  font-weight: 500;
+.resources-page .legal-hero {
+  border-bottom: 1px solid var(--ink-800);
+  background:
+    radial-gradient(60% 80% at 80% 100%, rgba(26, 143, 84, 0.10) 0%, rgba(26, 143, 84, 0) 70%),
+    var(--ink-900);
+}
+
+.resources-page .ey {
+  color: var(--ink-400);
+}
+
+.resources-page .legal-title {
+  color: var(--white);
+}
+
+.resources-page .legal-intro,
+.resources-page .legal-body .legal-copy {
+  color: var(--ink-300);
+}
+
+.resources-page .resource-description .legal-copy a {
+  color: var(--green-400);
+}
+
+.resources-hero-inner {
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.resources-hero.has-gem .resources-hero-inner {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
+}
+
+.resources-page .resource-cover {
+  border-color: var(--ink-700);
+}
+
+.resources-page .resource-form {
+  border-color: var(--ink-700);
+}
+
+.resource-unlocked {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green-500);
+}
+
+/* Gem */
+.gem {
+  position: relative;
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto;
+}
+
+.gem-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.gem-body {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gem-glass {
+  opacity: 0.92;
+  transition: opacity 520ms ease;
+}
+
+.gem-lit {
+  opacity: 0.14;
+  filter: drop-shadow(0 0 0 rgba(47, 179, 107, 0));
+  transition: opacity 520ms ease, filter 520ms ease;
+}
+
+.gem-floor {
+  opacity: 0.12;
+  transition: opacity 520ms ease;
+}
+
+.resource-card:hover .gem-lit,
+.resource-card:focus-visible .gem-lit,
+.gem-hero:hover .gem-lit,
+.gem.is-unlocked .gem-lit {
+  opacity: 1;
+  filter: drop-shadow(0 0 14px rgba(47, 179, 107, 0.55)) drop-shadow(0 0 36px rgba(26, 143, 84, 0.35));
+}
+
+.resource-card:hover .gem-glass,
+.resource-card:focus-visible .gem-glass,
+.gem-hero:hover .gem-glass,
+.gem.is-unlocked .gem-glass {
+  opacity: 0.35;
+}
+
+.resource-card:hover .gem-floor,
+.resource-card:focus-visible .gem-floor,
+.gem-hero:hover .gem-floor,
+.gem.is-unlocked .gem-floor {
+  opacity: 1;
+}
+
+.resource-card:hover .gem-body,
+.resource-card:focus-visible .gem-body,
+.gem-hero:hover .gem-body,
+.gem.is-unlocked .gem-body {
+  transform: translateY(-8px) rotate(-3deg);
+}
+
+.gem-hero {
+  max-width: 300px;
+}
+
+/* Showroom: no cards, just the gem and its name. */
+.resources-page .resource-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 56px 32px;
+}
+
+.resources-page .resource-card {
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+
+.resources-page .resource-card:hover {
+  border: 0;
+}
+
+.resources-page .resource-card:focus-visible {
+  outline: 2px solid var(--green-400);
+  outline-offset: 8px;
+  border-radius: 10px;
+}
+
+.resources-page .resource-card .gem {
+  max-width: 132px;
+  margin-bottom: 20px;
+}
+
+.resources-page .resource-card-title {
+  max-width: 260px;
+  font-size: 20px;
+  color: var(--ink-300);
+  transition: color 320ms ease;
+}
+
+.resources-page .resource-card:hover .resource-card-title,
+.resources-page .resource-card:focus-visible .resource-card-title {
+  color: var(--white);
+}
+
+@media (max-width: 900px) {
+  .resources-hero.has-gem .resources-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .resources-hero.has-gem .gem-hero {
+    max-width: 200px;
+    order: -1;
+  }
+}
+
+/* No hover on touch screens: show the gems lit so phones see the green too. */
+@media (hover: none) {
+  .gem-lit {
+    opacity: 0.85;
+    filter: drop-shadow(0 0 12px rgba(47, 179, 107, 0.45));
+  }
+
+  .gem-glass {
+    opacity: 0.45;
+  }
+
+  .gem-floor {
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gem-body,
+  .gem-lit,
+  .gem-glass,
+  .gem-floor {
+    transition: none;
+  }
+
+  .resource-card:hover .gem-body,
+  .gem-hero:hover .gem-body,
+  .gem.is-unlocked .gem-body {
+    transform: none;
+  }
 }
 
 @media (max-width: 900px) {

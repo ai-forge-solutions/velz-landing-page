@@ -35,7 +35,8 @@ Antispam: un campo oculto para bots y un máximo de 5 peticiones por email y hor
    ```
 
    - `slug`: solo minúsculas, números y guiones. Es la URL.
-   - `cover_image_url` (opcional): imagen 16:9 de portada.
+   - `cover_image_url` (opcional): imagen 16:9, solo en la página del recurso. En `/recursos` se ve su gema.
+   - La gema se asigna sola a partir del `slug`. Para elegirla, añade el slug a `BY_SLUG` en `src/components/Gem.jsx`.
    - `sort_order`: orden en `/recursos` (de menor a mayor).
    - `published = false` lo oculta sin borrarlo.
 3. **En la descripción de YouTube** pon:
