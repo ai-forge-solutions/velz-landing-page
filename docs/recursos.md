@@ -35,11 +35,16 @@ Antispam: un campo oculto para bots y un máximo de 5 peticiones por email y hor
    ```
 
    - `slug`: solo minúsculas, números y guiones. Es la URL.
-   - `cover_image_url` (opcional): imagen 16:9 de portada.
+   - `cover_image_url` (opcional): imagen 16:9, solo en la página del recurso. En `/recursos` se ve su gema.
+   - La gema se asigna sola a partir del `slug`. Para elegirla, añade el slug a `BY_SLUG` en `src/components/Gem.jsx`.
    - `sort_order`: orden en `/recursos` (de menor a mayor).
    - `published = false` lo oculta sin borrarlo.
 3. **En la descripción de YouTube** pon:
    `https://velz.io/recursos/plantilla-presupuesto?utm_source=youtube&utm_medium=video&utm_content=ID_DEL_VIDEO`
+
+### Prompts dentro del email (opcional)
+
+Si el recurso lleva prompts para copiar, añádelos en `netlify/lib/resource-prompts.js` con el mismo `slug`. Salen en el email, debajo del botón de descarga. Lo que tenga que rellenar cada persona va entre `[CORCHETES]`. Hace falta un deploy.
 
 ## Ver quién ha pedido qué
 
