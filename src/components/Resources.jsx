@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { track } from "../analytics";
+import { Gem, gemForSlug } from "./Gem";
 
 import { RESOURCES_LINK } from "../resource-routes";
 
@@ -40,13 +41,16 @@ function Paragraphs({ text }) {
     ));
 }
 
-function Hero({ eyebrow, title, intro }) {
+function Hero({ eyebrow, title, intro, gem = null }) {
   return (
-    <section className="legal-hero">
-      <div className="wrap legal-wrap">
-        <span className="ey">{eyebrow}</span>
-        <h1 className="legal-title">{title}</h1>
-        {intro ? <p className="legal-intro">{intro}</p> : null}
+    <section className={`legal-hero resources-hero${gem ? " has-gem" : ""}`}>
+      <div className="wrap resources-hero-inner">
+        <div className="legal-wrap">
+          <span className="ey">{eyebrow}</span>
+          <h1 className="legal-title">{title}</h1>
+          {intro ? <p className="legal-intro">{intro}</p> : null}
+        </div>
+        {gem}
       </div>
     </section>
   );
@@ -67,7 +71,7 @@ export function ResourcesIndexPage() {
   const resources = data?.resources || [];
 
   return (
-    <main className="legal-page">
+    <main className="legal-page resources-page">
       <Hero
         eyebrow="Recursos"
         title="Plantillas y guías de los vídeos."
@@ -83,13 +87,8 @@ export function ResourcesIndexPage() {
           <div className="wrap resource-grid">
             {resources.map((resource) => (
               <a className="resource-card" href={`${RESOURCES_LINK}/${resource.slug}`} key={resource.id}>
-                {resource.cover_image_url ? (
-                  <img className="resource-card-cover" src={resource.cover_image_url} alt="" loading="lazy" />
-                ) : null}
-                <span className="resource-format">{resource.format_label}</span>
+                <Gem name={gemForSlug(resource.slug)} />
                 <h2 className="resource-card-title">{resource.title}</h2>
-                <p className="resource-card-summary">{resource.summary}</p>
-                <span className="resource-card-cta">Descargar →</span>
               </a>
             ))}
           </div>
@@ -99,7 +98,7 @@ export function ResourcesIndexPage() {
   );
 }
 
-function ResourceForm({ resource }) {
+function ResourceForm({ resource, onUnlock }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -138,6 +137,7 @@ function ResourceForm({ resource }) {
         utm_content: params.get("utm_content") || undefined,
       });
       setState({ status: "success", message: "" });
+      onUnlock?.();
     } catch {
       setState({ status: "error", message: "No hay conexión. Inténtalo de nuevo." });
     }
@@ -146,6 +146,7 @@ function ResourceForm({ resource }) {
   if (state.status === "success") {
     return (
       <div className="resource-form resource-form-done" role="status">
+        <span className="resource-unlocked">Desbloqueado</span>
         <h2 className="resource-form-title">Revisa tu email{name.trim() ? `, ${name.trim()}` : ""}.</h2>
         <p className="resource-form-copy">
           Te he enviado el enlace de descarga a <strong>{email}</strong>. Si no lo ves en un par de minutos, mira en
@@ -218,6 +219,7 @@ function ResourceForm({ resource }) {
 export function ResourcePage({ slug }) {
   const { status, data } = useApi(`/api/recursos/${encodeURIComponent(slug)}`);
   const resource = data?.resource;
+  const [unlocked, setUnlocked] = useState(false);
 
   useEffect(() => {
     if (resource) document.title = `velz — ${resource.title}`;
@@ -225,7 +227,7 @@ export function ResourcePage({ slug }) {
 
   if (status === "loading") {
     return (
-      <main className="legal-page">
+      <main className="legal-page resources-page">
         <Hero eyebrow="Recurso" title="Cargando…" />
       </main>
     );
@@ -233,7 +235,7 @@ export function ResourcePage({ slug }) {
 
   if (!resource) {
     return (
-      <main className="legal-page">
+      <main className="legal-page resources-page">
         <Hero
           eyebrow="Recurso"
           title={status === "not_found" ? "Este recurso no existe." : "No se ha podido cargar."}
@@ -247,8 +249,13 @@ export function ResourcePage({ slug }) {
   }
 
   return (
-    <main className="legal-page">
-      <Hero eyebrow={resource.format_label} title={resource.title} intro={resource.summary} />
+    <main className="legal-page resources-page">
+      <Hero
+        eyebrow={resource.format_label}
+        title={resource.title}
+        intro={resource.summary}
+        gem={<Gem name={gemForSlug(resource.slug)} unlocked={unlocked} className="gem-hero" />}
+      />
       <section className="legal-body">
         <div className="wrap resource-layout">
           <div className="resource-description">
@@ -268,7 +275,7 @@ export function ResourcePage({ slug }) {
               </p>
             ) : null}
           </div>
-          <ResourceForm resource={resource} />
+          <ResourceForm resource={resource} onUnlock={() => setUnlocked(true)} />
         </div>
       </section>
     </main>
